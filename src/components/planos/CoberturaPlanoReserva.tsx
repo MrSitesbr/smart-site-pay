@@ -132,7 +132,7 @@ export default function CoberturaPlanoReserva({ clienteId, salaId, periodos, mod
         <div className="text-sm">
           {semPlano ? (
             <p><strong>Sem plano ativo:</strong> {fmtHoras(resumo.excedentes)} avulsas · {fmtBRL(resumo.valorAvulso)}</p>
-          ) : vencido ? (
+          ) : vencido && resumo.excedentes > 0 ? (
             <p><strong>Plano vencido:</strong> as horas são cobradas como avulso ({fmtBRL(resumo.valorAvulso)}).</p>
           ) : resumo.excedentes > 0 ? (
             <p><strong>{plano.plano_nome}:</strong> cobre {fmtHoras(resumo.cobertas)}{resumo.cobertasCredito > 0 ? ` + ${fmtHoras(resumo.cobertasCredito)} dos créditos extras` : ""}. Faltam {fmtHoras(resumo.excedentes)} de saldo.</p>

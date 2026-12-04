@@ -342,6 +342,13 @@ export default function AdminContratoCliente({ clienteId, onChanged }: { cliente
             <p><span className="text-muted-foreground">Horas combinadas:</span> {aberto.horas_combinadas != null ? fmtHoras(Number(aberto.horas_combinadas)) : "Padrão do plano"}</p>
           </div>
         )}
+        {Number(resumo?.creditos_disponiveis || 0) > 0 && (
+          <p className="rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
+            Créditos extras disponíveis: <strong>{fmtHoras(Number(resumo!.creditos_disponiveis))}</strong>
+            {resumo?.creditos_validade ? ` (até ${fmtData(resumo.creditos_validade)})` : " (sem expiração)"}.
+            {" "}Eles não alteram o vencimento nem as horas do plano: são usados depois do saldo do plano e valem para reservas mesmo após o vencimento.
+          </p>
+        )}
         {aberto?.status === "a_revisar" && (
           <p className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
             Contrato importado: segue a regra anterior e não vence nem bloqueia até a revisão. Confirme o plano e a data de início.

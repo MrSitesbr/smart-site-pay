@@ -58,6 +58,14 @@ export default function UsoPlanoBarras({ resumo, compacto = false }: { resumo: C
         </p>
       )}
 
+      {Number(resumo.creditos_disponiveis || 0) > 0 && (
+        <p className="rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-900">
+          Créditos extras: <strong>{fmtHoras(Number(resumo.creditos_disponiveis))}</strong> disponíveis
+          {resumo.creditos_validade ? ` até ${fmtData(resumo.creditos_validade)}` : ""}
+          {resumo.status === "vencido" || !temHoras || resumo.saldo <= 0 ? " · valem para novas reservas mesmo após o prazo do plano." : " · usados depois do saldo do plano."}
+        </p>
+      )}
+
       {prazo != null && (
         <Barra
           label="Prazo do contrato"

@@ -55,6 +55,8 @@ export default function PainelDashboard({ cliente, resumo, carregandoResumo, res
           </div>
           {carregandoResumo && !resumo ? (
             <div className="flex justify-center py-4"><Loader2 className="h-5 w-5 animate-spin" /></div>
+          ) : semPlano && Number(resumo?.creditos_disponiveis || 0) > 0 ? (
+            <UsoPlanoBarras resumo={resumo!} />
           ) : semPlano ? (
             <p className="text-sm text-muted-foreground">Sem plano ativo, suas reservas são cobradas como avulso. Veja as opções em "Meu plano".</p>
           ) : (

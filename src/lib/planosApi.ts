@@ -31,6 +31,8 @@ export type Cobertura = {
   /** Saldo de créditos extras válidos na data e quanto deles cobre este horário. */
   creditos_disponiveis?: number;
   cobertas_credito?: number;
+  /** Só no resumo: maior vencimento entre os créditos extras com saldo (null = sem expiração). */
+  creditos_validade?: string | null;
   motivo: string | null;
   data?: string;
   hora_inicio?: string;
