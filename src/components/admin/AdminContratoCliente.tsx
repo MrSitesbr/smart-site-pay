@@ -131,7 +131,7 @@ export function ContratoDialog({
   async function salvar() {
     if (!planoId) return toast.error("Escolha o plano.");
     if (!inicio) return toast.error("Informe a data de início.");
-    if (fim && fim < inicio) return toast.error("O vencimento deve ser depois do início.");
+    if (fim && fim <= inicio) return toast.error("O vencimento deve ser depois do início. Para plano mensal sem prazo, deixe o vencimento vazio.");
     setSalvando(true);
     try {
       await salvarContrato({

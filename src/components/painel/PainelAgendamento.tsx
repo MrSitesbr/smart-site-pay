@@ -214,6 +214,7 @@ export default function PainelAgendamento({ cliente, user, onRefresh }: PainelAg
       const { data: auth } = await supabase.auth.getUser();
       const userId = auth.user?.id || user?.id;
       if (!userId) { if (ativo) { setVinculo(null); setVerificandoVinculo(false); } return; }
+      try { await (supabase as any).rpc("vincular_ficha_por_email"); } catch { /* segue sem vínculo */ }
       const { data } = await supabase
         .from("clientes_corp")
         .select("id, status_acesso")

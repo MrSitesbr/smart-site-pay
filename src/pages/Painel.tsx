@@ -113,6 +113,8 @@ export default function Painel() {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) { navigate("/auth?redirect=/painel"); return; }
       setUser(session.user);
+      // Liga o login à ficha com o mesmo e-mail quando ela está sem usuário (ou com usuário apagado).
+      try { await (supabase as any).rpc("vincular_ficha_por_email"); } catch { /* segue sem vínculo */ }
       const { data: clienteData } = await (supabase.from("clientes_corp") as any).select("*, unidades(nome), planos(*), salas(nome)").eq("user_id", session.user.id).maybeSingle();
       if (clienteData && clienteData.status_acesso !== "aprovado") {
         setAccessBlocked(clienteData.status_acesso === "recusado" ? "Seu cadastro foi recusado. Entre em contato com a equipe." : "Seu cadastro está em análise. A equipe liberará o acesso após revisar seus dados.");
