@@ -160,6 +160,7 @@ export default function Painel() {
       return;
     }
     setSaving(true);
+    try {
     const { data, error } = await supabase.from("clientes_corp").update({
       razao_social: editingCliente.razao_social.trim(),
       cnpj: editingCliente.cnpj || null,
@@ -176,7 +177,11 @@ export default function Painel() {
       setEditingCliente(null);
       toast({ title: "Dados atualizados" });
     }
-    setSaving(false);
+    } catch (err) {
+      toast({ title: "Erro ao salvar dados", description: err instanceof Error ? err.message : "Tente novamente.", variant: "destructive" });
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function saveOwnPassword() {
