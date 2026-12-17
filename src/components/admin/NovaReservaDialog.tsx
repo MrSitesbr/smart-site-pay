@@ -264,37 +264,48 @@ export default function NovaReservaDialog({ open, onOpenChange, date, reservas, 
     const telefoneCliente = telefone.trim();
     if (!nomeCliente) return null;
 
-    const { data: clientesCorp, error: loadErr } = await supabase.from("clientes_corp").select("id, razao_social, responsavel_email, responsavel_telefone");
+    const { data: clientesCorp, error: loadErr } = await (supabase.from("clientes_corp") as any)
+      .select("id, razao_social, responsavel_nome, responsavel_email, responsavel_telefone")
+      .is("deleted_at", null);
     if (loadErr) {
       console.error("Erro ao buscar clientes do CRM:", loadErr);
       return null;
     }
 
-    const match = (clientesCorp || []).find((cliente: any) => {
-      const sameName = cliente.razao_social?.trim().toLowerCase() === nomeCliente.toLowerCase();
-      const sameEmail = Boolean(emailCliente) && cliente.responsavel_email?.trim().toLowerCase() === emailCliente.toLowerCase();
-      const samePhone = Boolean(telefoneCliente) && cliente.responsavel_telefone?.trim().replace(/\D/g, "") === telefoneCliente.replace(/\D/g, "");
-      return sameName || sameEmail || samePhone;
-    });
+    // Contato da própria recepção não identifica cliente (é usado quando o cliente não informa o dele).
+    const contatoDaCasa = (valor: string) => /coworking013/i.test(valor) || valor.replace(/\D/g, "").endsWith("988050358");
+    const norm = (v?: string | null) => (v || "").trim().toLowerCase().replace(/\s+/g, " ");
+    const nomeNorm = norm(nomeCliente);
+    const emailValido = Boolean(emailCliente) && !contatoDaCasa(emailCliente);
+    const telValido = telefoneCliente.replace(/\D/g, "").length >= 10 && !contatoDaCasa(telefoneCliente);
+    type ClienteCrm = { id: string; razao_social: string | null; responsavel_nome: string | null; responsavel_email: string | null; responsavel_telefone: string | null };
+    const lista = (clientesCorp || []) as ClienteCrm[];
+
+    const clienteSelecionado = selected?.id ? lista.find((c) => c.id === selected.id) : null;
+    const match = clienteSelecionado
+      || lista.find((c) => emailValido && norm(c.responsavel_email) === emailCliente.toLowerCase())
+      || lista.find((c) => telValido && (c.responsavel_telefone || "").replace(/\D/g, "") === telefoneCliente.replace(/\D/g, ""))
+      || lista.find((c) => norm(c.razao_social) === nomeNorm || norm(c.responsavel_nome) === nomeNorm)
+      // Nome digitado com sobrenome a mais ou a menos (ex.: "Guilherme Alves" × "Guilherme Alves Rezende").
+      || lista.find((c) => [norm(c.razao_social), norm(c.responsavel_nome)].some((n) => n.length >= 6 && (nomeNorm.startsWith(n + " ") || n.startsWith(nomeNorm + " "))));
 
     if (match) {
-      const payload: Record<string, any> = {
-        razao_social: nomeCliente,
-        responsavel_nome: nomeCliente,
-        responsavel_email: emailCliente || match.responsavel_email || null,
-        responsavel_telefone: telefoneCliente || match.responsavel_telefone || null,
-      };
-
-      const { error } = await (supabase.from("clientes_corp") as any).update(payload).eq("id", match.id);
-      if (error) console.error("Erro ao atualizar cliente do CRM:", error);
+      // Nunca renomeia a ficha existente: só completa contato que esteja vazio.
+      const payload: Record<string, any> = {};
+      if (!match.responsavel_email && emailValido) payload.responsavel_email = emailCliente;
+      if (!match.responsavel_telefone && telValido) payload.responsavel_telefone = telefoneCliente;
+      if (Object.keys(payload).length) {
+        const { error } = await (supabase.from("clientes_corp") as any).update(payload).eq("id", match.id);
+        if (error) console.error("Erro ao atualizar cliente do CRM:", error);
+      }
       return match.id;
     }
 
     const payload: Record<string, any> = {
       razao_social: nomeCliente,
       responsavel_nome: nomeCliente,
-      responsavel_email: emailCliente || null,
-      responsavel_telefone: telefoneCliente || null,
+      responsavel_email: emailValido ? emailCliente : null,
+      responsavel_telefone: telValido ? telefoneCliente : null,
     };
 
     const { data: criado, error } = await supabase.from("clientes_corp").insert(payload as any).select("id").single();
