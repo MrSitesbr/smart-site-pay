@@ -259,9 +259,11 @@ html.fluent {
   --radius: 0.375rem;                /* cards 6px · botões/campos 4px */
   --brand-blue: 207 85% 40%;
   --brand-blue-dark: 207 81% 30%;    /* #0F548C */
-  --sidebar-background: 0 0% 94%;
-  --sidebar-foreground: 0 0% 14%;
-  --sidebar-border: 0 0% 88%;
+  --sidebar-background: 0 0% 8%;
+  --sidebar-foreground: 0 0% 100%;
+  --sidebar-accent: 0 0% 100% / 0.1;
+  --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-border: 0 0% 100% / 0.1;
   --fluent-shadow2: 0 0 2px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.14);
   --fluent-shadow4: 0 0 2px rgba(0,0,0,.12), 0 2px 4px rgba(0,0,0,.14);
   --fluent-shadow8: 0 0 2px rgba(0,0,0,.12), 0 4px 8px rgba(0,0,0,.14);
@@ -321,9 +323,9 @@ html.fluent .fluent-tab[data-state="active"]::after {
 html.fluent .fluent-card { border-color: hsl(var(--border)); box-shadow: var(--fluent-shadow4); border-radius: 8px; }
 
 /* Navegação lateral (NavDrawer) */
-html.fluent .fluent-nav-scroll { scrollbar-color: #C7C7C7 transparent; }
+html.fluent .fluent-nav-scroll { scrollbar-color: #4D4D4D transparent; }
 html.fluent .fluent-nav-scroll::-webkit-scrollbar-track { background: transparent; }
-html.fluent .fluent-nav-scroll::-webkit-scrollbar-thumb { background: #C7C7C7; }
+html.fluent .fluent-nav-scroll::-webkit-scrollbar-thumb { background: #4D4D4D; }
 html.fluent .fluent-tabs { border: 0; box-shadow: none; }
 
 /* Fluent 2 — densidade padrão em admin e painel: cantos de 8px, espaços e títulos menores. */
