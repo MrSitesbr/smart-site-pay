@@ -42,6 +42,16 @@ const ScrollToTop = () => {
   return null;
 };
 
+/** Fluent 2: admin, painel do cliente e logins. A classe fica no <html> para alcançar diálogos e menus. */
+const FluentScope = () => {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const ativo = /^\/(admin|painel|auth)(\/|-|$)/.test(pathname);
+    document.documentElement.classList.toggle("fluent", ativo);
+  }, [pathname]);
+  return null;
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
@@ -50,6 +60,7 @@ const App = () => (
       <MotivoCancelamentoHost />
       <BrowserRouter>
         <ScrollToTop />
+        <FluentScope />
         <ChatGlobal />
         <Routes>
           {/* Main Dynamic Pages */}

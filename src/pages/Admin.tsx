@@ -320,7 +320,7 @@ export default function Admin() {
 
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full bg-[#f0f0f1]">
+      <div className="flex min-h-screen w-full bg-background">
         <AdminSidebar activeTab={activeTab} onTabChange={setActiveTab} />
 
         <div className="flex-1 flex flex-col min-w-0">

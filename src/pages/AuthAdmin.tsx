@@ -93,9 +93,9 @@ export default function AuthAdmin() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-950 p-4">
-      <Card className="w-full max-w-md p-8 border-orange-500/20 bg-slate-900 text-white shadow-2xl shadow-orange-500/10">
-        <Link to="/" className="inline-flex items-center gap-2 text-xs text-slate-400 hover:text-orange-500 mb-6 transition-colors">
+    <div className="min-h-screen flex items-center justify-center bg-[#FAFAFA] p-4">
+      <Card className="w-full max-w-md p-8 border-[#E0E0E0] bg-white text-[#242424] shadow-xl">
+        <Link to="/" className="inline-flex items-center gap-2 text-xs text-[#616161] hover:text-[#0F6CBD] mb-6 transition-colors">
           <ArrowLeft className="w-3 h-3" /> Voltar ao site
         </Link>
         
@@ -103,7 +103,7 @@ export default function AuthAdmin() {
           <div className="flex items-center gap-3">
             <img src="/assets/logo.png" alt="Logo" className="h-20 w-auto object-contain" />
             <div className="flex flex-col leading-[0.8] text-left">
-              <span className="font-heading font-bold text-[18px] tracking-tighter text-white">
+              <span className="font-heading font-bold text-[18px] tracking-tighter text-[#242424]">
                 CoWorking
               </span>
               <span className="font-heading font-bold text-[42px] tracking-tighter leading-[0.8] text-orange-500">
@@ -113,64 +113,64 @@ export default function AuthAdmin() {
           </div>
         </div>
 
-        <p className="text-sm text-slate-400 mb-8 border-l-2 border-orange-500 pl-4 py-1 italic">
+        <p className="text-sm text-[#616161] mb-8 border-l-2 border-[#0F6CBD] pl-4 py-1 italic">
           Área exclusiva para gestão do Coworking 013.
         </p>
 
         <form onSubmit={submit} className="space-y-5">
           <div className="space-y-2">
-            <Label className="text-slate-300">Email Administrativo</Label>
+            <Label className="text-[#242424]">Email Administrativo</Label>
             <Input 
               type="email" 
               value={email} 
               onChange={(e) => setEmail(e.target.value)} 
               required 
-              className="bg-slate-800 border-slate-700 text-white focus:border-orange-500 focus:ring-orange-500"
+              className="bg-white text-[#242424]"
               placeholder="admin@coworking013.com.br"
             />
           </div>
 
           <div className="space-y-2">
-            <Label className="text-slate-300">Senha</Label>
+            <Label className="text-[#242424]">Senha</Label>
             <div className="relative">
               <Input
                 type={showPassword ? "text" : "password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="bg-slate-800 border-slate-700 text-white focus:border-orange-500 focus:ring-orange-500 pr-10"
+                className="bg-white text-[#242424] pr-10"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-orange-500 transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#707070] hover:text-[#0F6CBD] transition-colors"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
           </div>
 
-          <label className="flex items-center gap-3 rounded-lg border border-slate-700 bg-slate-800/50 px-4 py-4 cursor-pointer hover:bg-slate-800 transition-colors">
+          <label className="flex items-center gap-3 rounded-lg border border-[#D1D1D1] bg-white px-4 py-3 cursor-pointer hover:bg-[#F5F5F5] transition-colors">
             <Checkbox 
               checked={notRobot} 
               onCheckedChange={(v) => setNotRobot(!!v)}
-              className="border-slate-500 data-[state=checked]:bg-orange-500 data-[state=checked]:border-orange-500"
+              className="border-[#616161] data-[state=checked]:bg-[#0F6CBD] data-[state=checked]:border-[#0F6CBD]"
             />
-            <span className="text-sm font-medium text-slate-300">Verificação de Segurança</span>
-            <span className="ml-auto text-[10px] uppercase tracking-widest text-orange-500 font-bold">Obrigatório</span>
+            <span className="text-sm font-medium text-[#242424]">Verificação de Segurança</span>
+            <span className="ml-auto text-[10px] uppercase tracking-wide text-[#616161] font-semibold">Obrigatório</span>
           </label>
 
           <Button
             type="submit"
             disabled={loading || !notRobot}
-            className="w-full bg-orange-500 hover:bg-orange-600 text-white rounded-xl h-12 font-heading font-black text-lg shadow-lg shadow-orange-500/20 transition-all active:scale-[0.98]"
+            className="w-full bg-[#0F6CBD] hover:bg-[#115EA3] text-white h-10 text-sm"
           >
             {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "ACESSAR SISTEMA"}
           </Button>
         </form>
 
-        <div className="mt-8 pt-6 border-t border-slate-800 flex flex-col items-center gap-2">
-          <p className="text-[10px] text-slate-500 uppercase tracking-tighter">Powered by Coworking 013 Security</p>
+        <div className="mt-8 pt-6 border-t border-[#E0E0E0] flex flex-col items-center gap-2">
+          <p className="text-[10px] text-[#707070] uppercase tracking-tighter">Powered by Coworking 013 Security</p>
         </div>
       </Card>
     </div>

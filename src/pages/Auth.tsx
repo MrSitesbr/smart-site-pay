@@ -198,12 +198,12 @@ export default function Auth() {
     } finally { setLoading(false); }
   }
 
-  const inputCls = "bg-slate-800 border-slate-700 text-white focus:border-orange-500 focus:ring-orange-500";
+  const inputCls = "bg-white text-[#242424]";
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-950 p-4">
-      <Card className="w-full max-w-md p-8 border-orange-500/20 bg-slate-900 text-white shadow-2xl shadow-orange-500/10">
-        <Link to="/" className="inline-flex items-center gap-2 text-xs text-slate-400 hover:text-orange-500 mb-6 transition-colors">
+    <div className="min-h-screen flex items-center justify-center bg-[#FAFAFA] p-4">
+      <Card className="w-full max-w-md p-8 border-[#E0E0E0] bg-white text-[#242424] shadow-xl">
+        <Link to="/" className="inline-flex items-center gap-2 text-xs text-[#616161] hover:text-[#0F6CBD] mb-6 transition-colors">
           <ArrowLeft className="w-3 h-3" /> Voltar ao site
         </Link>
 
@@ -211,27 +211,27 @@ export default function Auth() {
           <div className="flex items-center gap-3">
             <img src="/assets/logo.png" alt="Logo" className="h-20 w-auto object-contain" />
             <div className="flex flex-col leading-[0.8] text-left">
-              <span className="font-heading font-bold text-[18px] tracking-tighter text-white">CoWorking</span>
+              <span className="font-heading font-bold text-[18px] tracking-tighter text-[#242424]">CoWorking</span>
               <span className="font-heading font-bold text-[42px] tracking-tighter leading-[0.8] text-orange-500">013</span>
             </div>
           </div>
-          <h1 className="font-heading font-bold text-xl text-center mt-2 text-white">Área do Cliente</h1>
+          <h1 className="font-heading font-bold text-xl text-center mt-2 text-[#242424]">Área do Cliente</h1>
         </div>
 
         {mode === "login" ? (
           <>
-            <p className="text-sm text-slate-400 mb-8 border-l-2 border-orange-500 pl-4 py-1 italic">
+            <p className="text-sm text-[#616161] mb-8 border-l-2 border-[#0F6CBD] pl-4 py-1 italic">
               Acesse suas reservas e contratações.
             </p>
 
             <form onSubmit={submit} className="space-y-5">
               <div className="space-y-2">
-                <Label className="text-slate-300">Email</Label>
+                <Label className="text-[#242424]">Email</Label>
                 <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" className={inputCls} />
               </div>
 
               <div className="space-y-2">
-                <Label className="text-slate-300">Senha</Label>
+                <Label className="text-[#242424]">Senha</Label>
                 <div className="relative">
                   <Input
                     type={showPassword ? "text" : "password"}
@@ -245,27 +245,27 @@ export default function Auth() {
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-orange-500 transition-colors"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#707070] hover:text-[#0F6CBD] transition-colors"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
               </div>
 
-              <label className="flex items-center gap-3 rounded-lg border border-slate-700 bg-slate-800/50 px-4 py-4 cursor-pointer hover:bg-slate-800 transition-colors">
+              <label className="flex items-center gap-3 rounded-lg border border-[#D1D1D1] bg-white px-4 py-3 cursor-pointer hover:bg-[#F5F5F5] transition-colors">
                 <Checkbox
                   checked={notRobot}
                   onCheckedChange={(v) => setNotRobot(!!v)}
-                  className="border-slate-500 data-[state=checked]:bg-orange-500 data-[state=checked]:border-orange-500"
+                  className="border-[#616161] data-[state=checked]:bg-[#0F6CBD] data-[state=checked]:border-[#0F6CBD]"
                 />
-                <span className="text-sm font-medium text-slate-300">Não sou um robô</span>
-                <span className="ml-auto text-[10px] uppercase tracking-widest text-orange-500 font-bold">Obrigatório</span>
+                <span className="text-sm font-medium text-[#242424]">Não sou um robô</span>
+                <span className="ml-auto text-[10px] uppercase tracking-wide text-[#616161] font-semibold">Obrigatório</span>
               </label>
 
               <Button
                 type="submit"
                 disabled={loading || !notRobot}
-                className="w-full bg-orange-500 hover:bg-orange-600 text-white rounded-xl h-12 font-heading font-black text-lg shadow-lg shadow-orange-500/20 transition-all active:scale-[0.98]"
+                className="w-full bg-[#0F6CBD] hover:bg-[#115EA3] text-white h-10 text-sm"
               >
                 {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "ENTRAR"}
               </Button>
@@ -274,67 +274,67 @@ export default function Auth() {
                 type="button"
                 variant="outline"
                 onClick={() => setMode("signup")}
-                className="w-full h-12 rounded-xl border-orange-500/40 bg-transparent text-orange-400 hover:bg-orange-500/10 hover:text-orange-300 font-heading font-bold"
+                className="w-full h-10 border-[#D1D1D1] bg-white text-[#242424] hover:bg-[#F5F5F5]"
               >
                 CRIAR CONTA
               </Button>
               <AjudaAcesso />
 
-              <p className="text-xs text-center text-slate-500 pt-2">
+              <p className="text-xs text-center text-[#707070] pt-2">
                 Cadastros novos aguardam a liberação da equipe. Esqueceu a senha? Fale no WhatsApp (13) 98805-0358.
               </p>
             </form>
           </>
         ) : (
           <form onSubmit={cadastrar} className="space-y-5">
-            <p className="text-sm text-slate-400 border-l-2 border-orange-500 pl-4 py-1 italic">
+            <p className="text-sm text-[#616161] border-l-2 border-[#0F6CBD] pl-4 py-1 italic">
               Preencha seus dados para criar a conta.
             </p>
 
             <>
                 <div className="space-y-2">
-                  <Label className="text-slate-300">Nome / Razão social *</Label>
+                  <Label className="text-[#242424]">Nome / Razão social *</Label>
                   <Input value={form.razao_social} onChange={(e) => setForm({ ...form, razao_social: e.target.value })} className={inputCls} />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-2">
-                    <Label className="text-slate-300">Responsável *</Label>
+                    <Label className="text-[#242424]">Responsável *</Label>
                     <Input value={form.responsavel_nome} onChange={(e) => setForm({ ...form, responsavel_nome: e.target.value })} className={inputCls} />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-slate-300">CPF *</Label>
+                    <Label className="text-[#242424]">CPF *</Label>
                     <Input value={form.responsavel_cpf} onChange={(e) => setForm({ ...form, responsavel_cpf: e.target.value })} className={inputCls} />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-2">
-                    <Label className="text-slate-300">CNPJ</Label>
+                    <Label className="text-[#242424]">CNPJ</Label>
                     <Input value={form.cnpj} onChange={(e) => setForm({ ...form, cnpj: e.target.value })} className={inputCls} />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-slate-300">WhatsApp *</Label>
+                    <Label className="text-[#242424]">WhatsApp *</Label>
                     <Input value={form.responsavel_telefone} onChange={(e) => setForm({ ...form, responsavel_telefone: e.target.value })} className={inputCls} />
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-300">Endereço</Label>
+                  <Label className="text-[#242424]">Endereço</Label>
                   <Input value={form.endereco} onChange={(e) => setForm({ ...form, endereco: e.target.value })} placeholder="Rua, número, bairro, cidade e CEP" className={inputCls} />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-300">E-mail *</Label>
+                  <Label className="text-[#242424]">E-mail *</Label>
                   <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={inputCls} />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-2">
-                    <Label className="text-slate-300">Senha *</Label>
+                    <Label className="text-[#242424]">Senha *</Label>
                     <Input type="password" value={form.senha} onChange={(e) => setForm({ ...form, senha: e.target.value })} className={inputCls} />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-slate-300">Confirmar *</Label>
+                    <Label className="text-[#242424]">Confirmar *</Label>
                     <Input type="password" value={form.confirmar} onChange={(e) => setForm({ ...form, confirmar: e.target.value })} className={inputCls} />
                   </div>
                 </div>
-                <p className="text-[11px] text-slate-500 leading-snug -mt-2">
+                <p className="text-[11px] text-[#707070] leading-snug -mt-2">
                   A senha deve ter no mínimo 8 caracteres. Recomendamos incluir letras maiúsculas, números e caracteres especiais (ex.: @, #, $, !) para maior segurança.
                 </p>
             </>
@@ -344,14 +344,14 @@ export default function Auth() {
                 type="button"
                 variant="outline"
                 onClick={() => setMode("login")}
-                className="h-12 rounded-xl border-slate-700 bg-transparent text-slate-300 hover:bg-slate-800 hover:text-white"
+                className="h-10 border-[#D1D1D1] bg-white text-[#242424] hover:bg-[#F5F5F5]"
               >
                 Voltar
               </Button>
               <Button
                 type="submit"
                 disabled={loading}
-                className="flex-1 bg-orange-500 hover:bg-orange-600 text-white rounded-xl h-12 font-heading font-black"
+                className="flex-1 bg-[#0F6CBD] hover:bg-[#115EA3] text-white h-10"
               >
                 {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "CRIAR CONTA"}
               </Button>
@@ -367,9 +367,9 @@ export default function Auth() {
 /** Abre o assistente para ajudar com login ou cadastro (sem presumir o problema nem pedir senha). */
 function AjudaAcesso() {
   return (
-    <p className="text-center text-xs text-white/60">
+    <p className="text-center text-xs text-[#616161]">
       Problemas para entrar ou se cadastrar?{" "}
-      <button type="button" onClick={() => (document.body.dataset.chat === "on" ? abrirChat("Preciso de ajuda com o acesso ao site.") : window.location.assign("/contato"))} className="font-semibold text-orange-400 underline-offset-2 hover:underline">
+      <button type="button" onClick={() => (document.body.dataset.chat === "on" ? abrirChat("Preciso de ajuda com o acesso ao site.") : window.location.assign("/contato"))} className="font-semibold text-[#0F6CBD] underline-offset-2 hover:underline">
         Ajuda
       </button>
     </p>

@@ -142,13 +142,13 @@ export default function AdminSidebar({ activeTab, onTabChange }: { activeTab: st
   ];
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-black/40 bg-[#16191d] text-[#eee] [&_[data-sidebar=sidebar]]:bg-[#16191d]">
-      <SidebarContent className="admin-sidebar-scroll bg-[#16191d]">
+    <Sidebar collapsible="icon" className="border-r border-[#E0E0E0] bg-[#F0F0F0] text-[#242424] [&_[data-sidebar=sidebar]]:bg-[#F0F0F0]">
+      <SidebarContent className="admin-sidebar-scroll fluent-nav-scroll bg-[#F0F0F0]">
         <div className="flex items-center justify-between py-4 px-3 group-data-[collapsible=icon]:justify-center">
           <div className="flex min-w-0 items-center gap-3 group-data-[collapsible=icon]:hidden">
             <img src="/assets/logo.png" alt="Logo" className="h-10 w-auto object-contain" />
             <div className="flex flex-col leading-none text-left">
-              <span className="font-heading font-bold text-[12px] text-[#eee]">CoWorking</span>
+              <span className="font-heading font-bold text-[12px] text-[#242424]">CoWorking</span>
               <span className="font-heading font-bold text-[28px] leading-[0.8] text-brand-orange">013</span>
             </div>
           </div>
@@ -157,7 +157,7 @@ export default function AdminSidebar({ activeTab, onTabChange }: { activeTab: st
             onClick={toggleSidebar}
             aria-label={state === "expanded" ? "Recolher menu lateral" : "Expandir menu lateral"}
             title={state === "expanded" ? "Recolher menu lateral" : "Expandir menu lateral"}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[#eee] hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[#242424] hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6CBD]"
           >
             {state === "expanded" ? <PanelLeftClose className="h-4 w-4" /> : <PanelLeftOpen className="h-4 w-4" />}
           </button>
@@ -170,7 +170,7 @@ export default function AdminSidebar({ activeTab, onTabChange }: { activeTab: st
                   {item.items ? (
                     <Collapsible defaultOpen={item.items.some(sub => sub.id === activeTab)} className="group/collapsible">
                       <CollapsibleTrigger asChild>
-                        <SidebarMenuButton className="w-full flex items-center justify-between px-4 py-2.5 text-[#eee] hover:bg-white/10 transition-colors">
+                        <SidebarMenuButton className="w-full flex items-center justify-between px-4 py-2.5 text-[#242424] hover:bg-black/5 transition-colors">
                           <div className="flex items-center gap-3">
                             <item.icon className="w-4 h-4" />
                             <span className="text-sm font-medium">{item.title}</span>
@@ -179,13 +179,13 @@ export default function AdminSidebar({ activeTab, onTabChange }: { activeTab: st
                         </SidebarMenuButton>
                       </CollapsibleTrigger>
                       <CollapsibleContent>
-                        <SidebarMenuSub className="ml-4 border-l border-white/10 mt-1 space-y-1">
+                        <SidebarMenuSub className="ml-4 border-l border-[#E0E0E0] mt-1 space-y-1">
                           {item.items.map((subItem) => (
                             <SidebarMenuSubItem key={subItem.id}>
                               <SidebarMenuSubButton
                                 onClick={() => onTabChange(subItem.id)}
                                 className={`w-full flex items-center gap-3 px-4 py-2 transition-colors rounded-md ${
-                                  activeTab === subItem.id ? "bg-brand-orange text-white" : "text-white/70 hover:bg-white/5 hover:text-white"
+                                  activeTab === subItem.id ? "bg-[#E6E6E6] text-[#242424] font-semibold shadow-[inset_3px_0_0_#0F6CBD]" : "text-[#424242] hover:bg-black/5 hover:text-[#242424]"
                                 }`}
                               >
                                 <span className="text-xs font-medium">{subItem.title}</span>
@@ -198,8 +198,8 @@ export default function AdminSidebar({ activeTab, onTabChange }: { activeTab: st
                   ) : (
                     <SidebarMenuButton
                       onClick={() => onTabChange(item.id!)}
-                      className={`w-full flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-brand-orange hover:text-white ${
-                        activeTab === item.id ? "bg-brand-orange text-white" : "text-[#eee] hover:bg-white/10"
+                      className={`w-full flex items-center gap-3 px-4 py-2.5 transition-colors ${
+                        activeTab === item.id ? "bg-[#E6E6E6] text-[#242424] font-semibold shadow-[inset_3px_0_0_#0F6CBD]" : "text-[#242424] hover:bg-black/5"
                       }`}
                     >
                       <item.icon className="w-4 h-4" />
@@ -212,12 +212,12 @@ export default function AdminSidebar({ activeTab, onTabChange }: { activeTab: st
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="gap-0 bg-[#16191d] border-t border-white/10 px-2 py-1.5">
+      <SidebarFooter className="gap-0 bg-[#F0F0F0] border-t border-[#E0E0E0] px-2 py-1.5">
         <button
           onClick={() => navigate("/")}
           aria-label="Ver Site"
           title="Ver Site"
-          className="w-full flex items-center gap-3 px-3 py-1.5 text-[#eee] hover:bg-white/10 transition-colors rounded-md text-sm font-medium group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
+          className="w-full flex items-center gap-3 px-3 py-1.5 text-[#242424] hover:bg-black/5 transition-colors rounded-md text-sm font-medium group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
         >
           <ExternalLink className="w-4 h-4" />
           <span className="group-data-[collapsible=icon]:hidden">Ver Site</span>
@@ -226,7 +226,7 @@ export default function AdminSidebar({ activeTab, onTabChange }: { activeTab: st
           onClick={logout}
           aria-label="Sair"
           title="Sair"
-          className="w-full flex items-center gap-3 px-3 py-1.5 text-red-400 hover:bg-red-500/10 transition-colors rounded-md text-sm font-medium group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
+          className="w-full flex items-center gap-3 px-3 py-1.5 text-[#C50F1F] hover:bg-[#FDF3F4] transition-colors rounded-md text-sm font-medium group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
         >
           <LogOut className="w-4 h-4" />
           <span className="group-data-[collapsible=icon]:hidden">Sair</span>
