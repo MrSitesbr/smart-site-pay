@@ -24,6 +24,7 @@ import ClientAvatarEditor from "@/components/admin/ClientAvatarEditor";
 import EventAvatar from "@/components/admin/EventAvatar";
 import { passwordSchema } from "@/lib/validation";
 import { PlanoAvisosBanner, PlanoAvisosSino } from "@/components/painel/PlanoAvisos";
+import CreditosBarra from "@/components/painel/CreditosBarra";
 import PainelDashboard from "@/components/painel/PainelDashboard";
 import { fmtNumeroCadastro, getResumoPlano, type ResumoPlano } from "@/lib/planosApi";
 
@@ -329,6 +330,7 @@ export default function Painel() {
 
                 <main className="ui-compacta flex-1 w-full px-3 sm:px-4 lg:px-6 py-4 max-w-[1600px]">
                   <PlanoAvisosBanner avisos={resumoPlano?.avisos || []} />
+                  <CreditosBarra clienteId={cliente?.id} resumo={resumoPlano} onAbrir={() => setAba("plano")} />
                   <Tabs value={aba} onValueChange={setAba}>
 
           <TabsContent value="dashboard">
