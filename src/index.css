@@ -351,3 +351,19 @@ html.fluent .ui-compacta .border-2 { border-width: 1px; }
   html.fluent .ui-compacta .md\:p-6 { padding: 0.875rem; }
   html.fluent .ui-compacta .md\:p-8 { padding: 1rem; }
 }
+
+/* Wiki do Manual do Painel */
+.wiki-conteudo { font-size: 0.875rem; line-height: 1.6; color: #242424; max-width: 76ch; }
+.wiki-conteudo h2 { font-size: 1.0625rem; font-weight: 600; margin: 1.25rem 0 0.375rem; padding-bottom: 0.25rem; border-bottom: 1px solid #EBEBEB; scroll-margin-top: 1rem; }
+.wiki-conteudo h3 { font-size: 0.9375rem; font-weight: 600; margin: 1rem 0 0.25rem; scroll-margin-top: 1rem; }
+.wiki-conteudo > :first-child { margin-top: 0; }
+.wiki-conteudo p { margin: 0.5rem 0; }
+.wiki-conteudo ul, .wiki-conteudo ol { margin: 0.5rem 0; padding-left: 1.25rem; }
+.wiki-conteudo ul { list-style: disc; }
+.wiki-conteudo ol { list-style: decimal; }
+.wiki-conteudo li { margin: 0.2rem 0; }
+.wiki-conteudo code { background: #F0F0F0; border-radius: 4px; padding: 0 0.25rem; font-size: 0.8125rem; }
+.wiki-conteudo blockquote { margin: 0.75rem 0; border-left: 3px solid #0F6CBD; background: #EBF3FC; border-radius: 4px; padding: 0.5rem 0.75rem; }
+.wiki-conteudo a { color: #0F6CBD; text-decoration: none; }
+.wiki-conteudo a:hover { text-decoration: underline; }
+.wiki-conteudo .wiki-link-vazio { color: #C50F1F; border-bottom: 1px dashed currentColor; cursor: help; }

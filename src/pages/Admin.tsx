@@ -404,7 +404,7 @@ export default function Admin() {
             {activeTab === "midias" && <AdminMidias />}
             {activeTab === "configuracoes" && <AdminSettings />}
             {activeTab === "chatbot" && <AdminChatbot />}
-            {activeTab === "documentacao" && <AdminDocumentation />}
+            {activeTab === "documentacao" && <AdminDocumentation onNavigate={setActiveTab} />}
             {activeTab === "suporte" && <AdminSuporte />}
             {activeTab === "docs_ia" && <AdminDocsIA />}
             <CancelarRecorrenciaDialog reserva={cancelandoSerie} onOpenChange={(open) => { if (!open) setCancelandoSerie(null); }} onDone={fetchReservas} />

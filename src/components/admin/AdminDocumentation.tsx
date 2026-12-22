@@ -1,141 +1,301 @@
-import { useState } from "react";
-import {
-  ArrowRight, BarChart3, BookOpen, Building2, CalendarDays, CheckCircle2,
-  ChevronDown, CircleDollarSign, ClipboardCheck, Globe2, LayoutDashboard,
-  LifeBuoy, LockKeyhole, Megaphone, MousePointerClick, Settings2, ShieldCheck,
-  Users, WalletCards,
-} from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import DOMPurify from "dompurify";
+import { BookOpen, ChevronRight, ExternalLink, FilePlus2, History, Loader2, Pencil, RotateCcw, Save, Search, Trash2, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { CATEGORIAS, PAGINAS_PADRAO, type WikiPagina } from "./manualWikiConteudo";
 
-type Guide = {
-  icon: typeof LayoutDashboard;
-  title: string;
-  eyebrow: string;
-  description: string;
-  steps: string[];
-  accent: string;
-};
+const CHAVE = "manual_wiki";
+const normalizar = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const slug = (s: string) => normalizar(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `pagina-${Date.now()}`;
+const dataHora = (iso?: string) => (iso ? new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "");
 
-const internalGuides: Guide[] = [
-  {
-    icon: LayoutDashboard,
-    title: "Visão geral e pendências",
-    eyebrow: "Comece aqui",
-    description: "Acompanhe o estado da operação antes de abrir cada módulo.",
-    steps: ["Leia os indicadores do Dashboard.", "Abra Pendências para registrar ou assumir uma tarefa.", "Use Calendário como fonte diária de reservas, visitas e eventos."],
-    accent: "bg-brand-blue-dark",
-  },
-  {
-    icon: CalendarDays,
-    title: "Reservas, visitas e check-in",
-    eyebrow: "Operação",
-    description: "Controle a agenda sem perder histórico ou capacidade da sala.",
-    steps: ["Filtre por unidade, ambiente, status ou cliente.", "Abra uma reserva para conferir valor, vagas e recorrência.", "Registre o check-in da estação quando o cliente chegar."],
-    accent: "bg-sky-700",
-  },
-  {
-    icon: Building2,
-    title: "Unidades, salas e capacidade",
-    eyebrow: "Catálogo",
-    description: "Mantenha a estrutura física que alimenta reservas e o site.",
-    steps: ["Cadastre a unidade e depois suas salas.", "Informe tipo, capacidade, fotos e planos permitidos.", "Use capacidade 14 para a Estação Compartilhada."],
-    accent: "bg-emerald-700",
-  },
-  {
-    icon: WalletCards,
-    title: "Financeiro, ERP e Woba",
-    eyebrow: "Controle",
-    description: "Compare receita contratada, reservas, ocupação e repasses.",
-    steps: ["Confira valor cobrado e valor original quando houver desconto.", "Use ERP para acompanhar ocupação por período.", "Feche repasses Woba separadamente do caixa interno."],
-    accent: "bg-amber-700",
-  },
-  {
-    icon: Users,
-    title: "CRM e clientes",
-    eyebrow: "Relacionamento",
-    description: "Centralize empresas, responsáveis, colaboradores e visitantes.",
-    steps: ["Revise dados do cliente antes de criar uma reserva.", "Associe visitantes à empresa e à sala.", "Arquive clientes ou planos sem apagar o histórico."],
-    accent: "bg-rose-700",
-  },
-  {
-    icon: Megaphone,
-    title: "Site, conteúdo e SEO",
-    eyebrow: "Presença digital",
-    description: "Tudo que o visitante vê é administrado nesta área.",
-    steps: ["Atualize páginas, menus, artigos e serviços.", "Revise Informações Globais para header e footer.", "Use SEO & Scripts para metadados e integrações."],
-    accent: "bg-violet-700",
-  },
-];
+const escapar = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-const externalSteps = [
-  { icon: Globe2, title: "Visitante conhece", text: "O site apresenta unidades, salas, planos, serviços, blog e formas de contato." },
-  { icon: MousePointerClick, title: "Visitante escolhe", text: "A pessoa seleciona ambiente, data, modalidade por hora ou diária e verifica disponibilidade." },
-  { icon: ClipboardCheck, title: "Cliente reserva", text: "Após entrar ou criar conta, a solicitação é registrada e encaminhada para confirmação." },
-  { icon: CheckCircle2, title: "Gestor confirma", text: "A equipe acompanha a agenda, ajusta o valor quando necessário e confirma pelo painel." },
-  { icon: LockKeyhole, title: "Cliente acompanha", text: "A área do cliente reúne reservas, contratos, valores e informações do relacionamento." },
-];
+/** Markdown mínimo da wiki → HTML (sanitizado depois com DOMPurify). */
+function renderizar(md: string, paginas: WikiPagina[]) {
+  const porTitulo = new Map(paginas.map((p) => [normalizar(p.titulo), p.id]));
+  const inline = (texto: string) => escapar(texto)
+    .replace(/\[\[([^\]]+)\]\]/g, (_, t: string) => {
+      const id = porTitulo.get(normalizar(t));
+      return id ? `<a href="#" data-wiki="${id}" class="wiki-link">${t}</a>` : `<span class="wiki-link-vazio" title="Página ainda não existe">${t}</span>`;
+    })
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>");
 
-function GuideCard({ guide }: { guide: Guide }) {
-  const [open, setOpen] = useState(false);
-  const Icon = guide.icon;
-  return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
-      <button type="button" onClick={() => setOpen((value) => !value)} className="flex w-full items-start gap-4 p-5 text-left">
-        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white ${guide.accent}`}><Icon className="h-5 w-5" /></span>
-        <span className="min-w-0 flex-1">
-          <span className="text-[10px] font-black uppercase tracking-[0.18em] text-brand-orange">{guide.eyebrow}</span>
-          <span className="mt-1 block text-lg font-black text-brand-blue-dark">{guide.title}</span>
-          <span className="mt-1 block text-sm leading-relaxed text-slate-500">{guide.description}</span>
-        </span>
-        <ChevronDown className={`mt-1 h-5 w-5 shrink-0 text-slate-400 transition-transform ${open ? "rotate-180" : ""}`} />
-      </button>
-      {open && (
-        <div className="border-t border-slate-100 bg-slate-50 px-5 pb-5 pt-4">
-          <p className="mb-3 text-xs font-black uppercase tracking-widest text-slate-400">Roteiro rápido</p>
-          <ol className="space-y-3">
-            {guide.steps.map((step, index) => <li key={step} className="flex gap-3 text-sm text-slate-600"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-orange text-xs font-black text-white">{index + 1}</span><span className="pt-0.5">{step}</span></li>)}
-          </ol>
-        </div>
-      )}
-    </div>
-  );
+  const html: string[] = [];
+  const titulos: { id: string; texto: string; nivel: number }[] = [];
+  let lista: "ul" | "ol" | null = null;
+  const fecharLista = () => { if (lista) { html.push(`</${lista}>`); lista = null; } };
+
+  md.split(/\r?\n/).forEach((linha) => {
+    const l = linha.trimEnd();
+    let m: RegExpMatchArray | null;
+    if ((m = l.match(/^(#{2,3})\s+(.*)$/))) {
+      fecharLista();
+      const nivel = m[1].length;
+      const id = `sec-${slug(m[2])}`;
+      titulos.push({ id, texto: m[2], nivel });
+      html.push(`<h${nivel} id="${id}">${inline(m[2])}</h${nivel}>`);
+    } else if ((m = l.match(/^\s*[-*]\s+(.*)$/))) {
+      if (lista !== "ul") { fecharLista(); html.push("<ul>"); lista = "ul"; }
+      html.push(`<li>${inline(m[1])}</li>`);
+    } else if ((m = l.match(/^\s*\d+[.)]\s+(.*)$/))) {
+      if (lista !== "ol") { fecharLista(); html.push("<ol>"); lista = "ol"; }
+      html.push(`<li>${inline(m[1])}</li>`);
+    } else if ((m = l.match(/^>\s?(.*)$/))) {
+      fecharLista();
+      html.push(`<blockquote>${inline(m[1])}</blockquote>`);
+    } else if (!l.trim()) {
+      fecharLista();
+    } else {
+      fecharLista();
+      html.push(`<p>${inline(l)}</p>`);
+    }
+  });
+  fecharLista();
+  return { html: DOMPurify.sanitize(html.join(""), { ADD_ATTR: ["data-wiki", "target"] }), titulos };
 }
 
-export default function AdminDocumentation() {
+export default function AdminDocumentation({ onNavigate }: { onNavigate?: (tab: string) => void }) {
+  const [paginas, setPaginas] = useState<WikiPagina[]>(PAGINAS_PADRAO);
+  const [carregando, setCarregando] = useState(true);
+  const [atualId, setAtualId] = useState("inicio");
+  const [busca, setBusca] = useState("");
+  const [editando, setEditando] = useState<WikiPagina | null>(null);
+  const [salvando, setSalvando] = useState(false);
+  const [historico, setHistorico] = useState<string[]>([]);
+
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase.from("app_settings").select("value").eq("key", CHAVE).maybeSingle();
+      const salvas = (data?.value as { paginas?: WikiPagina[] } | null)?.paginas;
+      if (Array.isArray(salvas) && salvas.length) {
+        // Páginas novas do padrão que ainda não existem na versão salva entram automaticamente.
+        const ids = new Set(salvas.map((p) => p.id));
+        setPaginas([...salvas, ...PAGINAS_PADRAO.filter((p) => !ids.has(p.id))]);
+      }
+      setCarregando(false);
+    })();
+  }, []);
+
+  const atual = paginas.find((p) => p.id === atualId) || paginas[0];
+  const { html, titulos } = useMemo(() => renderizar(atual?.conteudo || "", paginas), [atual, paginas]);
+
+  const categorias = useMemo(() => {
+    const extras = Array.from(new Set(paginas.map((p) => p.categoria))).filter((c) => !CATEGORIAS.includes(c));
+    return [...CATEGORIAS, ...extras];
+  }, [paginas]);
+
+  const resultados = useMemo(() => {
+    const q = normalizar(busca);
+    if (!q) return null;
+    return paginas.filter((p) => normalizar(`${p.titulo} ${p.resumo} ${p.conteudo}`).includes(q));
+  }, [busca, paginas]);
+
+  const linkadoPor = useMemo(() => {
+    if (!atual) return [];
+    const alvo = normalizar(atual.titulo);
+    return paginas.filter((p) => p.id !== atual.id && Array.from(p.conteudo.matchAll(/\[\[([^\]]+)\]\]/g)).some((m) => normalizar(m[1]) === alvo));
+  }, [atual, paginas]);
+
+  const abrir = useCallback((id: string) => {
+    setHistorico((h) => (atualId && atualId !== id ? [...h.slice(-20), atualId] : h));
+    setAtualId(id);
+    setEditando(null);
+    setBusca("");
+    document.getElementById("wiki-artigo")?.scrollIntoView({ block: "start" });
+  }, [atualId]);
+
+  const voltar = () => {
+    const anterior = historico[historico.length - 1];
+    if (!anterior) return;
+    setHistorico((h) => h.slice(0, -1));
+    setAtualId(anterior);
+    setEditando(null);
+  };
+
+  const persistir = async (novas: WikiPagina[]) => {
+    setSalvando(true);
+    const { error } = await (supabase.from("app_settings") as any).upsert(
+      { key: CHAVE, value: { paginas: novas }, updated_at: new Date().toISOString() },
+      { onConflict: "key" },
+    );
+    setSalvando(false);
+    if (error) { toast.error("Não foi possível salvar a wiki: " + error.message); return false; }
+    setPaginas(novas);
+    return true;
+  };
+
+  const salvar = async () => {
+    if (!editando) return;
+    const titulo = editando.titulo.trim();
+    if (!titulo) return toast.error("Dê um título para a página.");
+    if (paginas.some((p) => p.id !== editando.id && normalizar(p.titulo) === normalizar(titulo))) return toast.error("Já existe uma página com esse título.");
+    const { data } = await supabase.auth.getUser();
+    const pagina: WikiPagina = { ...editando, titulo, atualizado_em: new Date().toISOString(), atualizado_por: data.user?.email || "admin" };
+    const existe = paginas.some((p) => p.id === pagina.id);
+    const novas = existe ? paginas.map((p) => (p.id === pagina.id ? pagina : p)) : [...paginas, pagina];
+    if (await persistir(novas)) { toast.success("Página salva."); setAtualId(pagina.id); setEditando(null); }
+  };
+
+  const excluir = async () => {
+    if (!atual || atual.id === "inicio") return;
+    if (!confirm(`Excluir a página "${atual.titulo}"?`)) return;
+    if (await persistir(paginas.filter((p) => p.id !== atual.id))) { toast.success("Página excluída."); setAtualId("inicio"); }
+  };
+
+  const original = PAGINAS_PADRAO.find((p) => p.id === atual?.id);
+  const restaurar = async () => {
+    if (!original || !confirm("Voltar esta página para o texto original? As edições feitas nela serão perdidas.")) return;
+    if (await persistir(paginas.map((p) => (p.id === original.id ? original : p)))) toast.success("Página restaurada.");
+  };
+
+  const novaPagina = () => {
+    setEditando({ id: `pagina-${Date.now().toString(36)}`, titulo: "", categoria: atual?.categoria || CATEGORIAS[0], resumo: "", conteudo: "## Seção\nEscreva aqui. Use [[Início]] para criar link para outra página." });
+  };
+
+  const cliqueNoArtigo = (e: React.MouseEvent) => {
+    const alvo = (e.target as HTMLElement).closest("a[data-wiki]") as HTMLAnchorElement | null;
+    if (alvo) { e.preventDefault(); abrir(alvo.dataset.wiki!); }
+  };
+
+  const preview = useMemo(() => (editando ? renderizar(editando.conteudo, paginas).html : ""), [editando, paginas]);
+
   return (
-    <div className="mx-auto max-w-7xl space-y-8 pb-8">
-      <section className="relative overflow-hidden rounded-3xl bg-brand-blue-dark px-6 py-8 text-white shadow-lg md:px-10 md:py-10">
-        <div className="relative z-10 max-w-3xl">
-          <div className="mb-4 flex items-center gap-3 text-brand-orange"><BookOpen className="h-7 w-7" /><span className="text-xs font-black uppercase tracking-[0.2em]">Central de operação</span></div>
-          <h2 className="text-3xl font-black tracking-tight md:text-5xl">Manual do painel</h2>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/75 md:text-lg">Um mapa simples de como o negócio funciona por dentro e de como cada área do painel aparece na jornada do visitante e do cliente.</p>
+    <div className="grid gap-3 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_200px]">
+      {/* Navegação da wiki */}
+      <Card className="h-fit p-2 lg:sticky lg:top-2">
+        <div className="mb-2 flex items-center gap-2 px-1 pt-1">
+          <BookOpen className="h-4 w-4 text-[#0F6CBD]" />
+          <span className="text-sm font-semibold text-[#242424]">Wiki do painel</span>
+          {carregando && <Loader2 className="ml-auto h-3.5 w-3.5 animate-spin text-muted-foreground" />}
         </div>
-        <div className="absolute -right-12 -top-16 h-64 w-64 rounded-full border-[28px] border-brand-orange/20" />
-        <div className="absolute bottom-5 right-8 hidden items-center gap-2 text-xs font-bold text-white/60 md:flex"><ShieldCheck className="h-4 w-4 text-brand-orange" /> Controle com histórico</div>
-      </section>
+        <div className="relative mb-2">
+          <Search className="absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+          <Input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar na wiki…" className="h-8 pl-7 text-xs" />
+        </div>
+        <nav className="max-h-[calc(100vh-220px)] space-y-2 overflow-y-auto pr-1 fluent-nav-scroll">
+          {resultados ? (
+            resultados.length === 0 ? <p className="px-2 py-3 text-xs text-muted-foreground">Nada encontrado.</p> : (
+              <ul>
+                {resultados.map((p) => (
+                  <li key={p.id}>
+                    <button type="button" onClick={() => abrir(p.id)} className="w-full rounded px-2 py-1.5 text-left hover:bg-black/5">
+                      <span className="block truncate text-xs font-semibold text-[#242424]">{p.titulo}</span>
+                      <span className="block truncate text-[11px] text-muted-foreground">{p.resumo}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )
+          ) : categorias.map((cat) => {
+            const itens = paginas.filter((p) => p.categoria === cat);
+            if (!itens.length) return null;
+            return (
+              <div key={cat}>
+                <p className="px-2 pb-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{cat}</p>
+                <ul>
+                  {itens.map((p) => (
+                    <li key={p.id}>
+                      <button type="button" onClick={() => abrir(p.id)}
+                        className={`w-full truncate rounded px-2 py-1 text-left text-xs ${p.id === atual?.id ? "bg-[#EBF3FC] font-semibold text-[#0F6CBD] shadow-[inset_3px_0_0_#0F6CBD]" : "text-[#424242] hover:bg-black/5"}`}>
+                        {p.titulo}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </nav>
+        <Button size="sm" variant="outline" className="mt-2 w-full" onClick={novaPagina}><FilePlus2 className="mr-1.5 h-3.5 w-3.5" />Nova página</Button>
+      </Card>
 
-      <section className="grid gap-3 md:grid-cols-4">
-        {[
-          [LayoutDashboard, "Operar", "agenda e equipe"],
-          [CircleDollarSign, "Controlar", "valores e repasses"],
-          [BarChart3, "Analisar", "ocupação e resultado"],
-          [Settings2, "Publicar", "site e conteúdo"],
-        ].map(([Icon, title, text]) => { const Component = Icon as typeof LayoutDashboard; return <div key={title as string} className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><Component className="h-5 w-5 text-brand-orange" /><div><p className="font-black text-brand-blue-dark">{title as string}</p><p className="text-xs text-slate-500">{text as string}</p></div></div>; })}
-      </section>
+      {/* Artigo */}
+      <Card id="wiki-artigo" className="min-w-0 p-4">
+        {editando ? (
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-base font-semibold text-[#242424]">{paginas.some((p) => p.id === editando.id) ? "Editar página" : "Nova página"}</h2>
+              <div className="flex gap-2">
+                <Button size="sm" variant="outline" onClick={() => setEditando(null)}><X className="mr-1.5 h-3.5 w-3.5" />Cancelar</Button>
+                <Button size="sm" onClick={salvar} disabled={salvando}>{salvando ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <Save className="mr-1.5 h-3.5 w-3.5" />}Salvar</Button>
+              </div>
+            </div>
+            <div className="grid gap-2 md:grid-cols-[1fr_200px]">
+              <Input value={editando.titulo} onChange={(e) => setEditando({ ...editando, titulo: e.target.value })} placeholder="Título da página" />
+              <Select value={editando.categoria} onValueChange={(v) => setEditando({ ...editando, categoria: v })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>{categorias.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            <Input value={editando.resumo} onChange={(e) => setEditando({ ...editando, resumo: e.target.value })} placeholder="Resumo em uma linha" />
+            <div className="grid gap-3 xl:grid-cols-2">
+              <div>
+                <Textarea value={editando.conteudo} onChange={(e) => setEditando({ ...editando, conteudo: e.target.value })} className="min-h-[420px] font-mono text-xs" />
+                <p className="mt-1 text-[11px] text-muted-foreground">
+                  <code>## Título</code> · <code>- item</code> · <code>1. passo</code> · <code>**negrito**</code> · <code>&gt; dica</code> · <code>[[Nome da página]]</code> para link interno
+                </p>
+              </div>
+              <div className="wiki-conteudo rounded-md border bg-[#FAFAFA] p-3" onClick={(e) => e.preventDefault()} dangerouslySetInnerHTML={{ __html: preview }} />
+            </div>
+          </div>
+        ) : atual ? (
+          <article>
+            <div className="mb-1 flex flex-wrap items-center gap-1 text-[11px] text-muted-foreground">
+              {historico.length > 0 && <button type="button" onClick={voltar} className="mr-1 rounded px-1 text-[#0F6CBD] hover:bg-black/5">← Voltar</button>}
+              <button type="button" onClick={() => abrir("inicio")} className="hover:underline">Wiki</button>
+              <ChevronRight className="h-3 w-3" /><span>{atual.categoria}</span>
+              <ChevronRight className="h-3 w-3" /><span className="text-[#242424]">{atual.titulo}</span>
+            </div>
+            <div className="flex flex-wrap items-start justify-between gap-2 border-b pb-3">
+              <div className="min-w-0">
+                <h1 className="text-xl font-semibold text-[#242424]">{atual.titulo}</h1>
+                {atual.resumo && <p className="text-sm text-muted-foreground">{atual.resumo}</p>}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {atual.tela && onNavigate && <Button size="sm" variant="outline" onClick={() => onNavigate(atual.tela!)}><ExternalLink className="mr-1.5 h-3.5 w-3.5" />Abrir tela</Button>}
+                <Button size="sm" variant="outline" onClick={() => setEditando({ ...atual })}><Pencil className="mr-1.5 h-3.5 w-3.5" />Editar</Button>
+                {original && atual.atualizado_em && <Button size="sm" variant="ghost" onClick={restaurar} title="Restaurar texto original"><RotateCcw className="h-3.5 w-3.5" /></Button>}
+                {!original && <Button size="sm" variant="ghost" onClick={excluir} title="Excluir página"><Trash2 className="h-3.5 w-3.5 text-[#C50F1F]" /></Button>}
+              </div>
+            </div>
+            <div className="wiki-conteudo mt-3" onClick={cliqueNoArtigo} dangerouslySetInnerHTML={{ __html: html }} />
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t pt-2 text-[11px] text-muted-foreground">
+              <span className="flex items-center gap-1"><History className="h-3 w-3" />
+                {atual.atualizado_em ? `Editada em ${dataHora(atual.atualizado_em)} por ${atual.atualizado_por}` : "Texto original do manual"}
+              </span>
+              {linkadoPor.length > 0 && (
+                <span>Citada em: {linkadoPor.map((p, i) => (
+                  <span key={p.id}>{i > 0 && ", "}<button type="button" className="text-[#0F6CBD] hover:underline" onClick={() => abrir(p.id)}>{p.titulo}</button></span>
+                ))}</span>
+              )}
+            </div>
+          </article>
+        ) : null}
+      </Card>
 
-      <section>
-        <div className="mb-5 flex items-end justify-between gap-4"><div><p className="text-xs font-black uppercase tracking-[0.2em] text-brand-orange">Controle interno</p><h3 className="mt-1 text-2xl font-black text-brand-blue-dark">O que o gestor administra</h3></div><LifeBuoy className="hidden h-8 w-8 text-slate-300 md:block" /></div>
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{internalGuides.map((guide) => <GuideCard key={guide.title} guide={guide} />)}</div>
-      </section>
-
-      <section className="rounded-3xl border border-brand-orange/20 bg-orange-50/60 p-6 md:p-8">
-        <div className="max-w-2xl"><p className="text-xs font-black uppercase tracking-[0.2em] text-brand-orange">Visão externa</p><h3 className="mt-1 text-2xl font-black text-brand-blue-dark">A jornada que o público percebe</h3><p className="mt-2 text-sm leading-relaxed text-slate-600">Use este fluxo para conferir se uma alteração no painel está refletida no site e na área do cliente.</p></div>
-        <div className="mt-8 grid gap-4 md:grid-cols-5">{externalSteps.map((step, index) => { const Icon = step.icon; return <div key={step.title} className="relative"><div className="flex h-full flex-col rounded-2xl bg-white p-4 shadow-sm"><div className="mb-4 flex items-center justify-between"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-blue-dark text-white"><Icon className="h-4 w-4" /></span><span className="text-xs font-black text-brand-orange">0{index + 1}</span></div><h4 className="font-black text-brand-blue-dark">{step.title}</h4><p className="mt-2 text-xs leading-relaxed text-slate-500">{step.text}</p></div>{index < externalSteps.length - 1 && <ArrowRight className="absolute -right-3 top-1/2 z-10 hidden h-5 w-5 -translate-y-1/2 text-brand-orange md:block" />}</div>; })}</div>
-      </section>
-
-      <section className="grid gap-4 md:grid-cols-[1.1fr_0.9fr]">
-        <div className="rounded-3xl bg-slate-900 p-6 text-white md:p-8"><p className="text-xs font-black uppercase tracking-[0.2em] text-brand-orange">Rotina recomendada</p><h3 className="mt-2 text-2xl font-black">Checklist de abertura</h3><div className="mt-5 space-y-3">{["Verificar Pendências e reservas do dia", "Conferir salas, capacidade e visitantes", "Atualizar status de pagamentos e contratos", "Revisar mensagens, conteúdo ou campanhas do site"].map((item) => <div key={item} className="flex items-center gap-3 text-sm text-white/80"><CheckCircle2 className="h-4 w-4 shrink-0 text-brand-orange" />{item}</div>)}</div></div>
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm md:p-8"><p className="text-xs font-black uppercase tracking-[0.2em] text-brand-orange">Regra de ouro</p><h3 className="mt-2 text-2xl font-black text-brand-blue-dark">Preserve o histórico</h3><p className="mt-4 text-sm leading-relaxed text-slate-600">Cancele reservas e arquive cadastros quando o objetivo for retirar algo da operação. Evite apagar registros financeiros ou de relacionamento.</p><div className="mt-6 flex items-center gap-3 rounded-xl bg-emerald-50 p-4 text-sm font-bold text-emerald-800"><ShieldCheck className="h-5 w-5 shrink-0" /> Decisões ficam rastreáveis</div></div>
-      </section>
+      {/* Sumário */}
+      {!editando && titulos.length > 0 && (
+        <Card className="hidden h-fit p-3 xl:sticky xl:top-2 xl:block">
+          <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Nesta página</p>
+          <ul className="space-y-0.5">
+            {titulos.map((t) => (
+              <li key={t.id}>
+                <a href={`#${t.id}`} onClick={(e) => { e.preventDefault(); document.getElementById(t.id)?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
+                  className={`block truncate rounded px-1.5 py-0.5 text-xs text-[#424242] hover:bg-black/5 ${t.nivel === 3 ? "pl-4" : ""}`}>{t.texto}</a>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
     </div>
   );
 }
