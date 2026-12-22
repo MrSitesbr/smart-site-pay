@@ -40,11 +40,11 @@ type Cliente = {
 };
 
 const FUNIL = [
-  { id: "pendente", label: "Prospecção", help: "Entrada", icon: UserPlus, color: "border-slate-300 bg-slate-50" },
-  { id: "contato", label: "Contato Inicial", help: "Qualificação", icon: MessageCircle, color: "border-cyan-200 bg-cyan-50/50" },
-  { id: "aprovada", label: "Proposta Enviada", help: "Consideração", icon: Send, color: "border-blue-200 bg-blue-50/50" },
-  { id: "negociacao", label: "Negociação", help: "Decisão", icon: Handshake, color: "border-amber-200 bg-amber-50/50" },
-  { id: "paga", label: "Fechado / Ganho", help: "Conversão", icon: CheckCircle2, color: "border-emerald-200 bg-emerald-50/50" },
+  { id: "pendente", label: "Prospecção", help: "Entrada", icon: UserPlus, color: "border-t-slate-400" },
+  { id: "contato", label: "Contato Inicial", help: "Qualificação", icon: MessageCircle, color: "border-t-cyan-500" },
+  { id: "aprovada", label: "Proposta Enviada", help: "Consideração", icon: Send, color: "border-t-[#0F6CBD]" },
+  { id: "negociacao", label: "Negociação", help: "Decisão", icon: Handshake, color: "border-t-amber-500" },
+  { id: "paga", label: "Fechado / Ganho", help: "Conversão", icon: CheckCircle2, color: "border-t-emerald-600" },
 ] as const;
 
 const LEAD_ERROR = "Não foi possível atualizar a etapa do lead. Tente novamente.";
@@ -231,19 +231,19 @@ export default function AdminClientes({ contratos, reservas, onRefresh }: { cont
         <Card className="p-10 text-center text-muted-foreground">Nenhum lead encontrado.</Card>
       ) : (
         <DndContext sensors={sensors} onDragStart={({ active }) => setDraggedLead(String(active.id).replace("lead:", ""))} onDragCancel={() => setDraggedLead(null)} onDragEnd={finalizarArraste}>
-        <div className="flex min-w-0 gap-4 overflow-x-scroll pb-5 [scrollbar-color:hsl(var(--brand-orange))_hsl(var(--muted))] [scrollbar-width:auto]">
+        <div className="flex min-w-0 gap-2 overflow-x-auto pb-3 [scrollbar-color:#C7C7C7_transparent] [scrollbar-width:thin]">
           {FUNIL.map((coluna) => {
             const ColumnIcon = coluna.icon;
             const leadsDaColuna = filtered.filter((lead) => lead.etapa === coluna.id);
             return <FunilColumn
               key={coluna.id}
               id={coluna.id}
-              className={`w-[310px] min-w-[310px] shrink-0 rounded-2xl border-2 p-3 transition-colors ${coluna.color} ${draggedLead ? "ring-1 ring-brand-orange/20" : ""}`}>
-              <div className="mb-3 flex items-center justify-between border-b border-current/10 pb-3">
-                <div className="flex items-center gap-2"><ColumnIcon className="h-4 w-4 text-brand-blue-dark" /><div><h2 className="font-heading text-sm font-black text-brand-blue-dark">{coluna.label}</h2><p className="text-[10px] uppercase tracking-wider text-muted-foreground">{coluna.help}</p></div></div>
-                <div className="text-right"><Badge variant="secondary">{leadsDaColuna.length}</Badge><p className="mt-1 text-[10px] font-bold text-emerald-700">{fmtBRL(leadsDaColuna.reduce((sum, lead) => sum + lead.total_valor, 0))}</p></div>
+              className={`w-[232px] min-w-[232px] shrink-0 rounded-lg border border-t-[3px] bg-[#F5F5F5] p-2 transition-colors ${coluna.color} ${draggedLead ? "ring-1 ring-[#0F6CBD]/20" : ""}`}>
+              <div className="mb-2 flex items-center justify-between gap-1 px-0.5">
+                <div className="flex min-w-0 items-center gap-1.5" title={coluna.help}><ColumnIcon className="h-3.5 w-3.5 shrink-0 text-[#0F6CBD]" /><h2 className="truncate text-xs font-semibold text-[#242424]">{coluna.label}</h2><span className="rounded bg-white px-1 text-[10px] font-semibold text-[#616161]">{leadsDaColuna.length}</span></div>
+                <div className="shrink-0 text-right"><p className="text-[10px] font-semibold text-emerald-700">{fmtBRL(leadsDaColuna.reduce((sum, lead) => sum + lead.total_valor, 0))}</p></div>
               </div>
-              <div className="min-h-[180px] space-y-3">
+              <div className="min-h-[120px] space-y-1.5">
               {leadsDaColuna.map((c) => {
             const isWoba = c.email.toLowerCase().includes("woba") || c.nome.toLowerCase().includes("woba");
             const color = getClientColor({ name: c.nome, email: c.email, isWoba, overrides });
@@ -252,41 +252,37 @@ export default function AdminClientes({ contratos, reservas, onRefresh }: { cont
                 key={c.email}
                 id={c.email}
                 className={draggedLead === c.email ? "opacity-50" : ""}>
-              <Card onClick={() => setSelectedLead(c)} className="group relative w-full min-w-0 cursor-pointer overflow-hidden border-l-4 p-3 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md" style={{ borderLeftColor: color }}>
-                <div className="flex min-w-0 items-start gap-2.5">
-                    <EventAvatar name={c.nome || c.email} photoUrl={c.avatarUrl} isWoba={isWoba} color={color} size={36} />
+              <Card onClick={() => setSelectedLead(c)} className="group relative w-full min-w-0 cursor-pointer overflow-hidden border-l-[3px] p-2 shadow-sm transition-shadow hover:shadow-md" style={{ borderLeftColor: color }}>
+                <div className="flex min-w-0 items-start gap-2">
+                    <EventAvatar name={c.nome || c.email} photoUrl={c.avatarUrl} isWoba={isWoba} color={color} size={26} />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
-                        <p className="min-w-0 truncate font-heading text-sm font-black text-brand-blue-dark">{c.nome || c.email}</p>
+                        <p className="min-w-0 truncate text-xs font-semibold leading-tight text-[#242424]">{c.nome || c.email}</p>
                         <div className="flex items-center gap-1">
-                          <Eye className="h-4 w-4 shrink-0 text-slate-300 transition-colors group-hover:text-brand-orange" />
+                          <Eye className="h-3.5 w-3.5 shrink-0 text-slate-300 transition-colors group-hover:text-[#0F6CBD]" />
                           {c.total_solicitacoes > 0 && (
-                            <Button variant="ghost" size="icon" className="h-6 w-6 p-0" onClick={(e) => { e.stopPropagation(); e.preventDefault(); console.log("CLICOU LIMPAR HISTORICO:", c.nome, c.email); limparHistoricoLead(c); }} title="Limpar histórico (excluir todas as solicitações)">
+                            <Button variant="ghost" size="icon" className="!h-5 !w-5 p-0" onClick={(e) => { e.stopPropagation(); e.preventDefault(); limparHistoricoLead(c); }} title="Limpar histórico (excluir todas as solicitações)">
                               <Archive className="h-3.5 w-3.5 text-amber-600" />
                             </Button>
                           )}
                         </div>
                       </div>
-                      <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{c.email}</p>
-                      <div className="mt-2 flex min-w-0 items-center gap-1 overflow-hidden">
+                      <p className="truncate text-[10px] text-muted-foreground">{c.email}</p>
+                      <div className="mt-1 flex min-w-0 items-center gap-1 overflow-hidden">
                         {isWoba && <Badge className="shrink-0 bg-pink-600 px-1.5 py-0 text-[10px] text-white">Woba</Badge>}
                         {c.nicho && <Badge variant="secondary" className="max-w-[110px] shrink-0 truncate px-1.5 py-0 text-[10px]">{c.nicho}</Badge>}
                         {Array.from(c.ambientes).slice(0, 2).map((a) => (
                           <Badge key={a} variant="outline" className="max-w-[110px] shrink-0 truncate px-1.5 py-0 text-[10px]">{AMBIENTE_LABEL[a] || a}</Badge>
                         ))}
+                        {c.total_solicitacoes > 0 && <span className="ml-auto shrink-0 text-[10px] text-muted-foreground" title="Solicitações">{c.total_solicitacoes}×</span>}
                       </div>
                     </div>
                   </div>
-                <div className="mt-3 flex min-w-0 items-end justify-between gap-2 border-t border-slate-100 pt-2.5">
-                  <div className="flex shrink-0 items-center gap-1 text-[10px] text-muted-foreground">
-                    <GripVertical className="h-3.5 w-3.5" /> {c.total_solicitacoes} {c.total_solicitacoes === 1 ? "solicitação" : "solicitações"}
-                  </div>
-                </div>
               </Card>
               </LeadDragCard>
             );
               })}
-              {leadsDaColuna.length === 0 && <div className="rounded-xl border border-dashed border-current/20 p-6 text-center text-xs text-muted-foreground">Nenhum lead nesta etapa</div>}
+              {leadsDaColuna.length === 0 && <div className="rounded-md border border-dashed p-3 text-center text-[11px] text-muted-foreground">Nenhum lead nesta etapa</div>}
               </div>
             </FunilColumn>;
           })}

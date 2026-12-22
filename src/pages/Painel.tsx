@@ -327,7 +327,7 @@ export default function Painel() {
                   </div>
                 </header>
 
-                <main className="flex-1 w-full px-3 sm:px-4 lg:px-6 py-4 max-w-[1600px]">
+                <main className="ui-compacta flex-1 w-full px-3 sm:px-4 lg:px-6 py-4 max-w-[1600px]">
                   <PlanoAvisosBanner avisos={resumoPlano?.avisos || []} />
                   <Tabs value={aba} onValueChange={setAba}>
 

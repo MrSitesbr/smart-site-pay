@@ -325,3 +325,27 @@ html.fluent .fluent-nav-scroll { scrollbar-color: #C7C7C7 transparent; }
 html.fluent .fluent-nav-scroll::-webkit-scrollbar-track { background: transparent; }
 html.fluent .fluent-nav-scroll::-webkit-scrollbar-thumb { background: #C7C7C7; }
 html.fluent .fluent-tabs { border: 0; box-shadow: none; }
+
+/* Fluent 2 — densidade padrão em admin e painel: cantos de 8px, espaços e títulos menores. */
+html.fluent .ui-compacta .rounded-xl,
+html.fluent .ui-compacta .rounded-2xl,
+html.fluent .ui-compacta .rounded-3xl { border-radius: 8px; }
+html.fluent .ui-compacta .p-4 { padding: 0.75rem; }
+html.fluent .ui-compacta .p-6 { padding: 0.875rem; }
+html.fluent .ui-compacta .p-8 { padding: 1rem; }
+html.fluent .ui-compacta .px-4 { padding-left: 0.75rem; padding-right: 0.75rem; }
+html.fluent .ui-compacta .py-4 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+html.fluent .ui-compacta .gap-4 { gap: 0.75rem; }
+html.fluent .ui-compacta .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
+html.fluent .ui-compacta .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.625rem; }
+html.fluent .ui-compacta .mb-4 { margin-bottom: 0.625rem; }
+html.fluent .ui-compacta .text-lg { font-size: 1rem; line-height: 1.375rem; }
+html.fluent .ui-compacta .text-xl { font-size: 1.125rem; line-height: 1.5rem; }
+html.fluent .ui-compacta .text-2xl { font-size: 1.25rem; line-height: 1.625rem; }
+html.fluent .ui-compacta .text-3xl { font-size: 1.375rem; line-height: 1.75rem; }
+html.fluent .ui-compacta .text-4xl { font-size: 1.625rem; line-height: 2rem; }
+html.fluent .ui-compacta .border-2 { border-width: 1px; }
+@media (min-width: 768px) {
+  html.fluent .ui-compacta .md\:p-6 { padding: 0.875rem; }
+  html.fluent .ui-compacta .md\:p-8 { padding: 1rem; }
+}
